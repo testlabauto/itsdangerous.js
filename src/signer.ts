@@ -206,7 +206,7 @@ export class Signer {
     }
 
     value = wantBuffer(value);
-    for (const secretKey of this.secretKeys.reverse()) {
+    for (const secretKey of [...this.secretKeys].reverse()) {
       const key = this.deriveKey(secretKey);
       if (this.algorithm.verifySignature(key, value, sig)) {
         return true;
