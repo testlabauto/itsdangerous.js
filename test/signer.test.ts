@@ -94,5 +94,7 @@ describe('signer', () => {
     expect(signer.validate(signed)).toEqual(true);
     const out = signer.unsign(signed);
     expect(out).toEqual(Buffer.from('my string'));
+    const signedWithNewest = signer.sign('rotated');
+    expect(new Signer({secretKey: 'b'}).validate(signedWithNewest)).toEqual(true);
   });
 });

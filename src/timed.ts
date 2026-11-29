@@ -8,6 +8,13 @@ import type {StringBuffer} from './types.js';
 import {rsplit} from './utils.js';
 import base64url from 'base64url';
 
+function bytesToInt(bytes: Buffer): number {
+  if (bytes.length === 0 || bytes.length > 6) {
+    throw new TypeError('Invalid timestamp');
+  }
+  return bytes.readUIntBE(0, bytes.length);
+}
+
 /**
  * Works like the regular `Signer` but also records the time of the signing and can be used to expire signatures. The
  * `unsign` method can throw `SignatureExpired` if the unsigning failed because the signature is expired.
@@ -80,7 +87,7 @@ export class TimestampSigner extends Signer {
     let timestampInt: number | undefined;
     let timestampDate: Date | undefined;
     try {
-      timestampInt = +base64Decode(timestampBuffer);
+      timestampInt = bytesToInt(base64Decode(timestampBuffer));
     } catch {}
     if (sigError != null) {
       if (timestampInt != null) {
@@ -99,7 +106,7 @@ export class TimestampSigner extends Signer {
       throw new BadTimeSignature('Malformed timestamp', value);
     }
     if (maxAge != null) {
-      const age = parseInt(this.getTimestamp()) - timestampInt;
+      const age = bytesToInt(base64Decode(this.getTimestamp())) - timestampInt;
       if (age > maxAge) {
         throw new SignatureExpired(
           `Signature age ${age} > ${maxAge} seconds`,
